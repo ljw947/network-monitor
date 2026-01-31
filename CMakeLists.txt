@@ -1,10 +1,9 @@
 cmake_minimum_required(VERSION 3.15)
-project(NetworkMonitor VERSION 0.1.0 LANGUAGES CXX)
+project(NetworkMonitor VERSION 0.1.0 LANGUAGES C)
 
 # Basic compilation settings
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_C_STANDARD 11)
+# set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Default to Release if not specified
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -17,12 +16,10 @@ option(BUILD_TESTING "Build tests" ON)
 
 # Collect sources
 file(GLOB_RECURSE NETWORK_MONITOR_SOURCES CONFIGURE_DEPENDS
-         "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
-         "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cc"
          "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c")
 
 if(NOT NETWORK_MONITOR_SOURCES)
-    message(STATUS "No sources found in src/ - create src/main.cpp or set sources manually.")
+    message(STATUS "No sources found in src/ - create src/main.c or set sources manually.")
 endif()
 
 add_executable(NetworkMonitor ${NETWORK_MONITOR_SOURCES})
@@ -38,14 +35,14 @@ if(MSVC)
     target_compile_options(NetworkMonitor PRIVATE /W4 /permissive-)
 else()
     target_compile_options(NetworkMonitor PRIVATE -Wall -Wextra -Wpedantic)
-    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    if(CMAKE_C_COMPILER_ID MATCHES "Clang")
         target_compile_options(NetworkMonitor PRIVATE -Wdeprecated-register)
     endif()
 endif()
 
 # Link threads
-find_package(Threads REQUIRED)
-target_link_libraries(NetworkMonitor PRIVATE Threads::Threads)
+# find_package(Threads REQUIRED)
+# target_link_libraries(NetworkMonitor PRIVATE Threads::Threads)
 
 # Sanitizers (only enable for non-release builds)
 if(ENABLE_SANITIZERS AND CMAKE_BUILD_TYPE MATCHES "Debug")

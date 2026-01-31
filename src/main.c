@@ -1,8 +1,11 @@
-#include <cstring>
-#include <iostream>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
 #include <unistd.h>
 
 #include <linux/netlink.h>
+#include <linux/rtnetlink.h>
 
 #include "network.h"
 
@@ -10,8 +13,7 @@ bool VERBOSE = false;
 
 void process_cmdline_args(int argc, char *argv[]) {
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--verbose") == 0 ||
-            std::strcmp(argv[i], "-v") == 0) {
+        if (strcmp(argv[i], "--verbose") == 0 || strcmp(argv[i], "-v") == 0) {
             VERBOSE = true;
         }
     }
@@ -33,9 +35,13 @@ int main(int argc, char *argv[]) {
     }
 
     if (VERBOSE) {
-        std::cout << "Netlink socket fd : " << nl_socket_fd << std::endl;
-        std::cout << "Netlink socket bound to PID: " << nl_socket_addr.nl_pid
-                  << std::endl;
+        printf("Netlink socket fd : %d\n", nl_socket_fd);
+        printf("Netlink socket bound to PID : %d\n", nl_socket_addr.nl_pid);
+    }
+
+    if (get_links(nl_socket_fd, &nl_socket_addr) < 0) {
+        printf("Failed to get links\n");
+        return 1;
     }
 
     close(nl_socket_fd);
